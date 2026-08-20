@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { HttpError, wrap } from '../lib/http.js';
+import { z } from 'zod';
 import { listQuerySchema, pantryQuerySchema, recipeInputSchema } from '../lib/schema.js';
+import { parseIngredientLine } from '../lib/text.js';
 import {
   createRecipe, deleteRecipe, getRecipe, listIngredientNames, listRecipes, listTags,
   markCooked, searchByPantry, stats, updateRecipe,
@@ -53,3 +55,20 @@ recipesRouter.get('/tags', wrap((_req, res) => res.json({ items: listTags() })))
 recipesRouter.get('/ingredients', wrap((_req, res) => res.json({ items: listIngredientNames() })));
 
 recipesRouter.get('/stats', wrap((_req, res) => res.json(stats())));
+
+/**
+ * Splits pasted ingredient lines into structured rows. The editor uses this so
+ * the parser lives in exactly one place.
+ */
+const parseBodySchema = z.object({ text: z.string().max(20000) });
+
+recipesRouter.post('/parse/ingredients', wrap((req, res) => {
+  const { text } = parseBodySchema.parse(req.body);
+  const items = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 200)
+    .map((line) => ({ group: '', ...parseIngredientLine(line) }));
+  res.json({ items });
+}));

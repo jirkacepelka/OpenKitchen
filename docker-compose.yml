@@ -1,0 +1,70 @@
+name: open-kitchen
+
+services:
+  open-kitchen:
+    # Build locally with `docker compose up -d --build`, or pull the published image.
+    image: ghcr.io/jirkacepelka/openkitchen:latest
+    build: .
+    container_name: open-kitchen
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - open-kitchen-data:/data
+    environment:
+      # Files on the volume are created with this user/group.
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Prague
+      # Set to 0 to forbid importing recipes from external URLs.
+      OK_ALLOW_URL_IMPORT: 1
+      # Set to 0 to start with an empty collection instead of three sample recipes.
+      OK_SEED: 1
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  open-kitchen-data:
+
+# ---- ZimaOS / CasaOS app metadata ----
+# ZimaOS reads this block when the compose file is installed through
+# "Apps -> Install a customized app -> Import".
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: open-kitchen
+  author: Open Kitchen contributors
+  developer: jirkacepelka
+  category: Home
+  icon: https://raw.githubusercontent.com/jirkacepelka/openkitchen/main/docs/icon.png
+  screenshot_link:
+    - https://raw.githubusercontent.com/jirkacepelka/openkitchen/main/docs/screenshot-recipes.png
+    - https://raw.githubusercontent.com/jirkacepelka/openkitchen/main/docs/screenshot-cook.png
+  thumbnail: https://raw.githubusercontent.com/jirkacepelka/openkitchen/main/docs/icon.png
+  title:
+    en_us: Open Kitchen
+    cs_cz: Open Kitchen
+  description:
+    en_us: >-
+      Your own recipe box. Write and edit recipes, find what you can cook from
+      what is already in the fridge, follow a recipe step by step with built-in
+      timers, and move recipes in and out one file at a time.
+    cs_cz: >-
+      Vlastní kuchařka. Piš a upravuj recepty, najdi jídlo podle toho, co máš
+      doma, vař krok za krokem s časovači a přenášej recepty po jednom souboru.
+  tagline:
+    en_us: Recipes, pantry search and a cooking mode
+    cs_cz: Recepty, hledání podle ingrediencí a režim vaření
+  tips:
+    before_install:
+      en_us: The web UI needs no account – put it behind your own reverse proxy if you expose it outside the LAN.
+      cs_cz: Aplikace nemá přihlášení – pokud ji vystavíš mimo domácí síť, dej před ni reverzní proxy.
+  port_map: "8080"
+  scheme: http
+  index: /
+  store_app_id: open-kitchen
