@@ -53,11 +53,16 @@ volumes:
 ### Obyčejný Docker
 
 ```bash
+docker build -t open-kitchen .
 docker run -d --name open-kitchen -p 8080:8080 \
   -v open-kitchen-data:/data \
   -e PUID=1000 -e PGID=1000 \
-  ghcr.io/jirkacepelka/openkitchen:latest
+  open-kitchen
 ```
+
+Hotový image `ghcr.io/jirkacepelka/openkitchen` vznikne, až se pushne tag `v*`
+a proběhne release workflow. Do té doby si ho postav lokálně, jak je výše
+(`docker compose up -d --build` dělá totéž).
 
 ## Nastavení
 

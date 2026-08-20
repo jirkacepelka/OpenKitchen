@@ -53,11 +53,16 @@ volumes:
 ### Plain Docker
 
 ```bash
+docker build -t open-kitchen .
 docker run -d --name open-kitchen -p 8080:8080 \
   -v open-kitchen-data:/data \
   -e PUID=1000 -e PGID=1000 \
-  ghcr.io/jirkacepelka/openkitchen:latest
+  open-kitchen
 ```
+
+The published image `ghcr.io/jirkacepelka/openkitchen` appears once a `v*` tag is
+pushed and the release workflow has run; until then build locally as above
+(`docker compose up -d --build` does the same).
 
 ## Configuration
 
